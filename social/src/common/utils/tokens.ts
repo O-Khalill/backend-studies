@@ -12,6 +12,7 @@ export interface AccessTokenPayload {
 export interface RefreshTokenPayload {
 	sub: string;
 	jti: string;
+	exp: number;
 }
 
 export function signAccessToken(
@@ -24,7 +25,7 @@ export function signAccessToken(
 }
 
 export function signRefreshToken(
-	payload: RefreshTokenPayload,
+	payload: Omit<RefreshTokenPayload, "exp">,
 	expiresIn: SignOptions["expiresIn"] = "7d",
 ): string {
 	return jwt.sign({ ...payload }, env.REFRESH_SECRET, {
@@ -47,7 +48,7 @@ export function verifyAccessToken(accessToken: string): AccessTokenPayload {
 }
 
 export function verifyRefreshToken(refreshToken: string): RefreshTokenPayload {
-	const decodedRefreshToken = jwt.verify(refreshToken, env.ACCESS_SECRET);
+	const decodedRefreshToken = jwt.verify(refreshToken, env.REFRESH_SECRET);
 
 	if (
 		typeof decodedRefreshToken === "string" ||
