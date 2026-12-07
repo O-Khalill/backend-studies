@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { Request, Response, NextFunction } from "express";
-import { BadRequestException } from "../exceptions/httpExceptions.ts";
+import { BadRequestException } from "../exceptions/http.exceptions.ts";
 
 export function validateSchema(schema: z.ZodType) {
 	return (req: Request, _res: Response, next: NextFunction): void => {

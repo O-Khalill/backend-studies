@@ -1,8 +1,8 @@
 import express, { json } from "express";
-import { NotFoundException } from "./common/exceptions/httpExceptions.ts";
+import { NotFoundException } from "./common/exceptions/http.exceptions.ts";
 import { globalErrorHandler } from "./common/middleware/error.middleware.ts";
 import { env } from "./config/env.ts";
-import { connectDB } from "./db/index.ts";
+import { connectDB } from "./db/db.connection.ts";
 
 async function bootStrap(): Promise<void> {
 	const app = express();

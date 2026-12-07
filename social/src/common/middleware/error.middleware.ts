@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { AppError } from "../exceptions/appError.ts";
+import { AppError } from "../exceptions/app.error.ts";
 import { env } from "../../config/env.ts";
 
 export function globalErrorHandler(

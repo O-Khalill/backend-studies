@@ -1,4 +1,4 @@
-import { AppError } from "./appError.ts";
+import { AppError } from "./app.error.ts";
 
 export class NotFoundException extends AppError {
 	constructor(message = "Not Found", errors?: unknown) {

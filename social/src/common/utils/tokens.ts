@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import jwt from "jsonwebtoken";
 import type { JwtPayload, Secret, SignOptions } from "jsonwebtoken";
-import { env } from "../config/env.ts";
+import { env } from "../../config/env.ts";
 
 export interface AccessTokenPayload {
 	sub: string;
