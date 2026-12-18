@@ -6,4 +6,5 @@ export const env = {
 	MONGO_URI: String(process.env.MONGO_URI),
 	ACCESS_SECRET: String(process.env.ACCESS_SECRET),
 	REFRESH_SECRET: String(process.env.REFRESH_SECRET),
+	REDIS_URL: String(process.env.REDIS_URL),
 };
