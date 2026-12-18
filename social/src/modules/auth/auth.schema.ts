@@ -17,3 +17,16 @@ export const registerSchema = z
 	});
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const confirmEmailSchema = z.object({
+	email: z.email("Invalid email address"),
+	otp: z.string().length(6, "OTP must be 6 digits"),
+});
+
+export type ConfirmEmailInput = z.infer<typeof confirmEmailSchema>;
+
+export const resendOtpSchema = z.object({
+	email: z.email("Invalid email address"),
+});
+
+export type ResendOtpInput = z.infer<typeof resendOtpSchema>;
