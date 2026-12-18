@@ -1,21 +1,40 @@
+import { randomUUID } from "crypto";
 import {
 	BadRequestException,
 	ConflictException,
+	ForbiddenException,
 	NotFoundException,
+	UnauthorizedException,
 } from "../../common/exceptions/http.exceptions.ts";
-import { hashPassword, hashPhone } from "../../common/security/hash.ts";
+import {
+	comparePassword,
+	hashPassword,
+	hashPhone,
+} from "../../common/security/hash.ts";
 import { generateOtp, hashOtp, verifyOtp } from "../../common/security/otp.ts";
+import {
+	signAccessToken,
+	signRefreshToken,
+	verifyRefreshToken,
+	type AccessTokenPayload,
+	type RefreshTokenPayload,
+} from "../../common/security/tokens.ts";
 import { sendEmail } from "../../common/utils/email.ts";
-import { del, get, set } from "../../db/redis.helpers.ts";
-import { UserModel } from "../users/users.schema.ts";
+import { del, exists, get, set } from "../../db/redis.helpers.ts";
+import { userRepository } from "../users/users.repository.ts";
 import type {
 	ConfirmEmailInput,
+	ForgotPasswordInput,
+	LoginInput,
+	LogoutInput,
+	RefreshTokenInput,
 	RegisterInput,
 	ResendOtpInput,
+	ResetPasswordInput,
 } from "./auth.schema.ts";
 
 export async function registerUser(data: RegisterInput) {
-	const existingUser = await UserModel.findOne({ email: data.email });
+	const existingUser = await userRepository.findByEmail(data.email);
 	if (existingUser) {
 		throw new ConflictException("Email already exists");
 	}
@@ -23,7 +42,7 @@ export async function registerUser(data: RegisterInput) {
 	const hashedPassword = await hashPassword(data.password);
 	const hashedPhone = data.phone ? hashPhone(data.phone) : undefined;
 
-	const user = await UserModel.create({
+	const user = await userRepository.create({
 		userName: data.userName,
 		email: data.email,
 		password: hashedPassword,
@@ -54,7 +73,7 @@ export async function registerUser(data: RegisterInput) {
 }
 
 export async function confirmEmail(data: ConfirmEmailInput): Promise<void> {
-	const user = await UserModel.findOne({ email: data.email });
+	const user = await userRepository.findByEmail(data.email);
 	if (!user) {
 		throw new NotFoundException("User not found");
 	}
@@ -68,13 +87,13 @@ export async function confirmEmail(data: ConfirmEmailInput): Promise<void> {
 		throw new BadRequestException("Invalid or expired OTP");
 	}
 
-	await UserModel.updateOne({ _id: user._id }, { isConfirmed: true });
+	await userRepository.updateOne({ _id: user._id }, { isConfirmed: true });
 
 	await del({ key: `otp:confirm:${user.email}` });
 }
 
 export async function resendConfirmOtp(data: ResendOtpInput): Promise<void> {
-	const user = await UserModel.findOne({ email: data.email });
+	const user = await userRepository.findByEmail(data.email);
 	if (!user) {
 		throw new NotFoundException("User not found");
 	}
@@ -95,4 +114,151 @@ export async function resendConfirmOtp(data: ResendOtpInput): Promise<void> {
 		"Confirm your email",
 		`<p>Hi ${user.userName},</p><p>Your new verification code is: <b>${otp}</b></p><p>This code expires in 10 minutes.</p>`,
 	);
+}
+
+export async function loginUser(data: LoginInput) {
+	const user = await userRepository.findByEmail(data.email);
+	if (!user || !user.password) {
+		throw new UnauthorizedException("Invalid email or password");
+	}
+
+	const isPasswordValid = await comparePassword(data.password, user.password);
+	if (!isPasswordValid) {
+		throw new UnauthorizedException("Invalid email or password");
+	}
+
+	if (!user.isConfirmed) {
+		throw new ForbiddenException("Please confirm your email first");
+	}
+
+	const accessToken = signAccessToken({
+		sub: user._id.toString(),
+		role: user.role,
+	});
+
+	const refreshJti = randomUUID();
+	const refreshToken = signRefreshToken({
+		sub: user._id.toString(),
+		jti: refreshJti,
+	});
+
+	await set({
+		key: `refresh:${user._id.toString()}:${refreshJti}`,
+		value: "1",
+		ttl: 7 * 24 * 60 * 60,
+	});
+
+	return {
+		accessToken,
+		refreshToken,
+		user: {
+			id: user._id,
+			userName: user.userName,
+			email: user.email,
+			role: user.role,
+		},
+	};
+}
+
+export async function refreshAccessToken(data: RefreshTokenInput) {
+	let payload: RefreshTokenPayload;
+	try {
+		payload = verifyRefreshToken(data.refreshToken);
+	} catch {
+		throw new UnauthorizedException("Invalid or expired refresh token");
+	}
+
+	const key = `refresh:${payload.sub}:${payload.jti}`;
+	const isValid = await exists({ key });
+	if (!isValid) {
+		throw new UnauthorizedException("Refresh token has been revoked");
+	}
+
+	const user = await userRepository.findById(payload.sub);
+	if (!user) {
+		throw new UnauthorizedException("User not found");
+	}
+
+	await del({ key });
+
+	const accessToken = signAccessToken({
+		sub: user._id.toString(),
+		role: user.role,
+	});
+
+	const newRefreshJti = randomUUID();
+	const refreshToken = signRefreshToken({
+		sub: user._id.toString(),
+		jti: newRefreshJti,
+	});
+
+	await set({
+		key: `refresh:${user._id.toString()}:${newRefreshJti}`,
+		value: "1",
+		ttl: 7 * 24 * 60 * 60,
+	});
+
+	return { accessToken, refreshToken };
+}
+
+export async function logoutUser(
+	accessPayload: AccessTokenPayload,
+	data: LogoutInput,
+): Promise<void> {
+	const ttl = accessPayload.exp - Math.floor(Date.now() / 1000);
+	if (ttl > 0) {
+		await set({
+			key: `blacklist:${accessPayload.jti}`,
+			value: "1",
+			ttl,
+		});
+	}
+
+	if (data.refreshToken) {
+		try {
+			const refreshPayload = verifyRefreshToken(data.refreshToken);
+			await del({ key: `refresh:${refreshPayload.sub}:${refreshPayload.jti}` });
+		} catch {
+			// ignore invalid/expired refresh token on logout
+		}
+	}
+}
+
+export async function forgotPassword(data: ForgotPasswordInput): Promise<void> {
+	const user = await userRepository.findByEmail(data.email);
+	if (!user) {
+		throw new NotFoundException("User not found");
+	}
+
+	const otp = generateOtp();
+	await set({
+		key: `otp:reset:${user.email}`,
+		value: hashOtp(otp),
+		ttl: 600,
+	});
+
+	await sendEmail(
+		user.email,
+		"Reset your password",
+		`<p>Hi ${user.userName},</p><p>Your password reset code is: <b>${otp}</b></p><p>This code expires in 10 minutes.</p>`,
+	);
+}
+
+export async function resetPassword(data: ResetPasswordInput): Promise<void> {
+	const user = await userRepository.findByEmail(data.email);
+	if (!user) {
+		throw new NotFoundException("User not found");
+	}
+
+	const savedOtp = await get({ key: `otp:reset:${user.email}` });
+	if (!savedOtp || !verifyOtp(data.otp, savedOtp)) {
+		throw new BadRequestException("Invalid or expired OTP");
+	}
+
+	const hashedPassword = await hashPassword(data.password);
+	await userRepository.updateOne(
+		{ _id: user._id },
+		{ password: hashedPassword },
+	);
+	await del({ key: `otp:reset:${user.email}` });
 }

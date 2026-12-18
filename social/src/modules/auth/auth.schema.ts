@@ -30,3 +30,42 @@ export const resendOtpSchema = z.object({
 });
 
 export type ResendOtpInput = z.infer<typeof resendOtpSchema>;
+
+export const loginSchema = z.object({
+	email: z.email("Invalid email address"),
+	password: z.string().min(1, "Password is required"),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
+
+export const refreshTokenSchema = z.object({
+	refreshToken: z.string().min(1, "Refresh token is required"),
+});
+
+export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
+
+export const logoutSchema = z.object({
+	refreshToken: z.string().optional(),
+});
+
+export type LogoutInput = z.infer<typeof logoutSchema>;
+
+export const forgotPasswordSchema = z.object({
+	email: z.email("Invalid email address"),
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+	.object({
+		email: z.email("Invalid email address"),
+		otp: z.string().length(6, "OTP must be 6 digits"),
+		password: z.string().min(6, "Password must be at least 6 characters"),
+		confirmPassword: z.string(),
+	})
+	.refine((data) => data.password === data.confirmPassword, {
+		message: "Passwords do not match",
+		path: ["confirmPassword"],
+	});
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

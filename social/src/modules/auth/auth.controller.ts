@@ -1,17 +1,33 @@
 import { Router, type Request, type Response } from "express";
+import { authenticate } from "../../common/middleware/auth.middleware.ts";
 import { validateSchema } from "../../common/middleware/validate.middleware.ts";
 import {
 	confirmEmailSchema,
+	forgotPasswordSchema,
+	loginSchema,
+	logoutSchema,
+	refreshTokenSchema,
 	registerSchema,
 	resendOtpSchema,
+	resetPasswordSchema,
 	type ConfirmEmailInput,
+	type ForgotPasswordInput,
+	type LoginInput,
+	type LogoutInput,
+	type RefreshTokenInput,
 	type RegisterInput,
 	type ResendOtpInput,
+	type ResetPasswordInput,
 } from "./auth.schema.ts";
 import {
 	confirmEmail,
+	forgotPassword,
+	loginUser,
+	logoutUser,
+	refreshAccessToken,
 	registerUser,
 	resendConfirmOtp,
+	resetPassword,
 } from "./auth.service.ts";
 
 export const authRouter = Router();
@@ -47,6 +63,64 @@ authRouter.post(
 		await resendConfirmOtp(req.body as ResendOtpInput);
 		res.status(200).json({
 			message: "OTP resent successfully",
+		});
+	},
+);
+
+authRouter.post(
+	"/login",
+	validateSchema(loginSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		const result = await loginUser(req.body as LoginInput);
+		res.status(200).json({
+			message: "Logged in successfully",
+			...result,
+		});
+	},
+);
+
+authRouter.post(
+	"/refresh-token",
+	validateSchema(refreshTokenSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		const tokens = await refreshAccessToken(req.body as RefreshTokenInput);
+		res.status(200).json({
+			message: "Token refreshed successfully",
+			...tokens,
+		});
+	},
+);
+
+authRouter.post(
+	"/logout",
+	authenticate,
+	validateSchema(logoutSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		await logoutUser(req.user!, req.body as LogoutInput);
+		res.status(200).json({
+			message: "Logged out successfully",
+		});
+	},
+);
+
+authRouter.post(
+	"/forgot-password",
+	validateSchema(forgotPasswordSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		await forgotPassword(req.body as ForgotPasswordInput);
+		res.status(200).json({
+			message: "Password reset OTP sent to your email",
+		});
+	},
+);
+
+authRouter.post(
+	"/reset-password",
+	validateSchema(resetPasswordSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		await resetPassword(req.body as ResetPasswordInput);
+		res.status(200).json({
+			message: "Password reset successfully",
 		});
 	},
 );
