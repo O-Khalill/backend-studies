@@ -2,11 +2,12 @@ import { randomUUID } from "crypto";
 import jwt from "jsonwebtoken";
 import type { JwtPayload, Secret, SignOptions } from "jsonwebtoken";
 import { env } from "../../config/env.ts";
+import { Role } from "../types.ts";
 
 export interface AccessTokenPayload {
 	sub: string;
 	jti: string;
-	role: "admin" | "user";
+	role: Role;
 	exp: number;
 }
 export interface RefreshTokenPayload {
