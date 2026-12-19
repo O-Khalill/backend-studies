@@ -1,0 +1,699 @@
+{
+  "info": {
+    "name": "social-project",
+    "description": null,
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "test",
+      "item": [
+        {
+          "name": "test",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "localhost:3000/auth/register",
+              "protocol": "",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/register",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"Kalillllll\",\n  \"email\": \"bqobyyxdfqttepmamv@jbsze.net\",\n  \"password\": \"nutella123\",\n  \"confirmPassword\": \"nutella123\",\n  \"phone\": \"01012245278\",\n  \"gender\": \"male\",\n  \"DOB\": \"2003-05-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "resend-otp",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/resend-otp",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "resend-otp"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n   \"email\": \"przsmkwnsuabttzfrm@jbsze.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "confirm-email",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/confirm-email",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "confirm-email"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vdplwddgdlgrpaqqad@kjkpc.net\",\n  \"otp\": \"373249\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "localhost:3000/auth/login",
+              "protocol": "",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": " {  \"email\": \"hrkceotfsvuiorbjia@jbsze.net\",\n  \"password\": \"nutella123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "refresh-token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/refresh-token",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "refresh-token"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n \"refreshToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YTNiMDNkOGU4ZDdjMmY3NjhmM2EiLCJqdGkiOiI5ZTcwYjM0ZC0wMzk4LTRlZmItYjQ4OS04NTMzODZkNTc0ODQiLCJpYXQiOjE3OTc2MzIwOTcsImV4cCI6MTc5ODIzNjg5N30.J2M-4QJb12k7gpRMr6Szn0Y5OOIz2pZNjqjaLeG7q8U\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YTNiMDNkOGU4ZDdjMmY3NjhmM2EiLCJyb2xlIjoidXNlciIsImp0aSI6Ijg1MGExNDU1LTJjMDQtNGIwMi04MjEwLWFjZGZlYzVkOGJmNyIsImlhdCI6MTc5NzYzMjA5NywiZXhwIjoxNzk3NjMzODk3fQ.lToWDfLhFhTl98HLAMtffCkysy1zwAvuQ0OXeaDFg90",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refreshToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YTNiMDNkOGU4ZDdjMmY3NjhmM2EiLCJqdGkiOiI5ZTcwYjM0ZC0wMzk4LTRlZmItYjQ4OS04NTMzODZkNTc0ODQiLCJpYXQiOjE3OTc2MzIwOTcsImV4cCI6MTc5ODIzNjg5N30.J2M-4QJb12k7gpRMr6Szn0Y5OOIz2pZNjqjaLeG7q8U\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/forgot-password",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "forgot-password"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vdplwddgdlgrpaqqad@kjkpc.net\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "reset-password",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/reset-password",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "reset-password"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n     \"email\": \"vdplwddgdlgrpaqqad@kjkpc.net\",\n  \"otp\": \"915824\",\n  \"password\": \"new123456\",\n  \"confirmPassword\": \"new123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "enable-2fa",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI2YWJjNjk3YzQyMDQzOWM4M2IwZmUiLCJyb2xlIjoidXNlciIsImp0aSI6Ijg5NjFlNmE4LTVkMDAtNGVlZi05MGU0LTE0MDc1MGE2ZmY0NyIsImlhdCI6MTc5NzY5NjUzMSwiZXhwIjoxNzk3Njk4MzMxfQ.wQ89Ft2xszvngGcvpAkZ5BdytHU0-t7eoM44Pp3ktj8",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/2fa",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "2fa"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\":true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "verify-2fa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/auth/verify-2fa",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "auth",
+                "verify-2fa"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n   \"email\": \"bqobyyxdfqttepmamv@jbsze.net\",\n  \"otp\": \"936596\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "user",
+      "item": [
+        {
+          "name": "get-profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YzM4NzRlOWI5NDY3ZGVkNTg4MWUiLCJyb2xlIjoidXNlciIsImp0aSI6ImVlZWU4MmMxLTNhOWUtNDlmOC1hYTJlLTljOTBmYjBlOTg2YiIsImlhdCI6MTc5NzY5MDQwOCwiZXhwIjoxNzk3NjkyMjA4fQ.tvzFd9ZUboIcUrKBWL3aEwTDs6mwIIHk4lNMiQJo2Mc",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/profile",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "profile"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "update-profile",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YzM4NzRlOWI5NDY3ZGVkNTg4MWUiLCJyb2xlIjoidXNlciIsImp0aSI6IjRmNTc3ZmYxLWU5MTEtNDQzYi05NDJkLTg1YjUxMzVmMDFhMyIsImlhdCI6MTc5NzYzOTkyOSwiZXhwIjoxNzk3NjQxNzI5fQ.s3JeZOGIsfoBPMuVZZLgQZ54YWtdpWf8tdXN5dN48XQ",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/profile",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "profile"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": " { \"userName\": \"nutella-enjoyer-begadd\",\n  \"gender\": \"male\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get-by-id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YzM4NzRlOWI5NDY3ZGVkNTg4MWUiLCJyb2xlIjoidXNlciIsImp0aSI6IjhiMTNlOTJkLWZlZDMtNDQzZS1hZTI0LTIxYjZiNGY0ZTlkOCIsImlhdCI6MTc5NzY0MDMwNywiZXhwIjoxNzk3NjQyMTA3fQ.SXF908S0lwOuQCJ9ECyc4KIKs6sR1Z9oe7mZpp261-s",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/6b25a3b03d8e8d7c2f768f3a",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "6b25a3b03d8e8d7c2f768f3a"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "follow-user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YzM4NzRlOWI5NDY3ZGVkNTg4MWUiLCJyb2xlIjoidXNlciIsImp0aSI6IjRkMDUwNTVmLTAzMWMtNDNiNS05M2UyLWNmMzBiOGY0ODEwYyIsImlhdCI6MTc5NzY0Mzk0MCwiZXhwIjoxNzk3NjQ1NzQwfQ.03C4d6DlWi2an8oL6Pz8tUxq-1e_4u1VzuShYPW5NcM",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/6b25a3b03d8e8d7c2f768f3a/follow",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "6b25a3b03d8e8d7c2f768f3a",
+                "follow"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "unfollow-user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YzM4NzRlOWI5NDY3ZGVkNTg4MWUiLCJyb2xlIjoidXNlciIsImp0aSI6IjRkMDUwNTVmLTAzMWMtNDNiNS05M2UyLWNmMzBiOGY0ODEwYyIsImlhdCI6MTc5NzY0Mzk0MCwiZXhwIjoxNzk3NjQ1NzQwfQ.03C4d6DlWi2an8oL6Pz8tUxq-1e_4u1VzuShYPW5NcM",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/6b25a3b03d8e8d7c2f768f3a/follow",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "6b25a3b03d8e8d7c2f768f3a",
+                "follow"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "set-privacy",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI1YzM4NzRlOWI5NDY3ZGVkNTg4MWUiLCJyb2xlIjoidXNlciIsImp0aSI6ImVlZWU4MmMxLTNhOWUtNDlmOC1hYTJlLTljOTBmYjBlOTg2YiIsImlhdCI6MTc5NzY5MDQwOCwiZXhwIjoxNzk3NjkyMjA4fQ.tvzFd9ZUboIcUrKBWL3aEwTDs6mwIIHk4lNMiQJo2Mc",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/privacy",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "privacy"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \n  \"isPrivate\": true\n\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "search-users",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI2OTZiODlkNjI4NTQxNjYyODY1NjgiLCJyb2xlIjoidXNlciIsImp0aSI6IjdiYzFiMWJkLTUwYTYtNGY0OS05MTM4LTgzMDA4ZjEzYTA0NCIsImlhdCI6MTc5NzY5MTEyNSwiZXhwIjoxNzk3NjkyOTI1fQ.SbZNtPNqiTx8iRzjk6dhB5C9evH8EqwilD_NIVTDuwM",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/search?q=nut",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "nut"
+                }
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            }
+          }
+        },
+        {
+          "name": "get-suggestions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI2OTZiODlkNjI4NTQxNjYyODY1NjgiLCJyb2xlIjoidXNlciIsImp0aSI6IjdiYzFiMWJkLTUwYTYtNGY0OS05MTM4LTgzMDA4ZjEzYTA0NCIsImlhdCI6MTc5NzY5MTEyNSwiZXhwIjoxNzk3NjkyOTI1fQ.SbZNtPNqiTx8iRzjk6dhB5C9evH8EqwilD_NIVTDuwM",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/suggestions?page=1&limit=20",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "suggestions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "profile-picture-set",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjI2ZWQ2ZjhiYTRjOTdjNjI1N2ExYzciLCJyb2xlIjoidXNlciIsImp0aSI6IjhkMGZhZmJjLTU3M2MtNDE1ZS1iNjU3LWNiMTYzYWRhZWM1ZSIsImlhdCI6MTc5NzcxMzM1MCwiZXhwIjoxNzk3NzE1MTUwfQ.sej2-PY40vGgI9-5UhOih1UDt2IpIGVkcFoWUAwkqY8",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "url": {
+              "raw": "http://localhost:3000/users/profile-pic",
+              "protocol": "http",
+              "host": [
+                "localhost:3000"
+              ],
+              "path": [
+                "users",
+                "profile-pic"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "disabled": false,
+                  "type": "file",
+                  "description": "",
+                  "src": "/home/kalil/Downloads/cat_multer_test.jpeg",
+                  "contentType": "image/jpeg"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": []
+}
