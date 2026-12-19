@@ -7,6 +7,7 @@ import { env } from "./config/env.ts";
 import { connectDB } from "./db/db.connection.ts";
 import { redisConnect } from "./db/redis.connect.ts";
 import { authRouter } from "./modules/auth/auth.controller.ts";
+import { usersRouter } from "./modules/users/users.controller.ts";
 
 async function bootStrap(): Promise<void> {
 	const app = express();
@@ -18,6 +19,7 @@ async function bootStrap(): Promise<void> {
 	await redisConnect();
 
 	app.use("/auth", authRouter);
+	app.use("/users", usersRouter);
 
 	app.use(() => {
 		throw new NotFoundException("Route not found");
