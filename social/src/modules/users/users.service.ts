@@ -1,4 +1,7 @@
-import { NotFoundException } from "../../common/exceptions/http.exceptions.ts";
+import {
+	BadRequestException,
+	NotFoundException,
+} from "../../common/exceptions/http.exceptions.ts";
 import { hashPhone } from "../../common/security/hash.ts";
 import { userRepository } from "./users.repository.ts";
 import type { UpdateProfileInput } from "./users.validation.ts";
@@ -59,4 +62,52 @@ export async function updateProfile(userId: string, data: UpdateProfileInput) {
 		profilePic: user.profilePic,
 		coverPic: user.coverPic,
 	};
+}
+
+export async function followUser(
+	currentUserId: string,
+	targetUserId: string,
+): Promise<void> {
+	if (currentUserId === targetUserId) {
+		throw new BadRequestException("You cannot follow yourself");
+	}
+
+	const targetUser = await userRepository.findById(targetUserId);
+	if (!targetUser || targetUser.isDeleted) {
+		throw new NotFoundException("User not found");
+	}
+
+	await userRepository.updateOne(
+		{ _id: currentUserId },
+		{ $addToSet: { following: targetUserId } },
+	);
+
+	await userRepository.updateOne(
+		{ _id: targetUserId },
+		{ $addToSet: { followers: currentUserId } },
+	);
+}
+
+export async function unfollowUser(
+	currentUserId: string,
+	targetUserId: string,
+): Promise<void> {
+	if (currentUserId === targetUserId) {
+		throw new BadRequestException("You cannot unfollow yourself");
+	}
+
+	const targetUser = await userRepository.findById(targetUserId);
+	if (!targetUser || targetUser.isDeleted) {
+		throw new NotFoundException("User not found");
+	}
+
+	await userRepository.updateOne(
+		{ _id: currentUserId },
+		{ $pull: { following: targetUserId } },
+	);
+
+	await userRepository.updateOne(
+		{ _id: targetUserId },
+		{ $pull: { followers: currentUserId } },
+	);
 }

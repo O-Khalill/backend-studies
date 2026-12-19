@@ -2,8 +2,10 @@ import { Router, type Request, type Response } from "express";
 import { authenticate } from "../../common/middleware/auth.middleware.ts";
 import { validateSchema } from "../../common/middleware/validate.middleware.ts";
 import {
+	followUser,
 	getProfile,
 	getPublicProfile,
+	unfollowUser,
 	updateProfile,
 } from "./users.service.ts";
 import {
@@ -44,5 +46,23 @@ usersRouter.get(
 	async (req: Request, res: Response): Promise<void> => {
 		const user = await getPublicProfile(String(req.params.id));
 		res.status(200).json({ user });
+	},
+);
+
+usersRouter.post(
+	"/:id/follow",
+	authenticate,
+	async (req: Request, res: Response): Promise<void> => {
+		await followUser(req.user!.sub, String(req.params.id));
+		res.status(200).json({ message: "User followed successfully" });
+	},
+);
+
+usersRouter.delete(
+	"/:id/follow",
+	authenticate,
+	async (req: Request, res: Response): Promise<void> => {
+		await unfollowUser(req.user!.sub, String(req.params.id));
+		res.status(200).json({ message: "User unfollowed successfully" });
 	},
 );

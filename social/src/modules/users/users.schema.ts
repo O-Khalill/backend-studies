@@ -1,4 +1,4 @@
-import mongoose, { Schema, type Document } from "mongoose";
+import mongoose, { Schema, type Document, type Types } from "mongoose";
 import { Gender, Provider, Role } from "../../common/types.ts";
 
 export interface IUser extends Document {
@@ -14,6 +14,8 @@ export interface IUser extends Document {
 	isDeleted: boolean;
 	profilePic?: string;
 	coverPic?: string;
+	followers: Types.ObjectId[];
+	following: Types.ObjectId[];
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -72,6 +74,8 @@ const userSchema = new Schema<IUser>(
 		coverPic: {
 			type: String,
 		},
+		followers: [{ type: Schema.Types.ObjectId, ref: "User" }],
+		following: [{ type: Schema.Types.ObjectId, ref: "User" }],
 	},
 	{ timestamps: true },
 );
