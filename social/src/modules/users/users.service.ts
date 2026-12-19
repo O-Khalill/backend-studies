@@ -4,7 +4,10 @@ import {
 } from "../../common/exceptions/http.exceptions.ts";
 import { hashPhone } from "../../common/security/hash.ts";
 import { userRepository } from "./users.repository.ts";
-import type { UpdateProfileInput } from "./users.validation.ts";
+import type {
+	PrivacyInput,
+	UpdateProfileInput,
+} from "./users.validation.ts";
 
 export async function getProfile(userId: string) {
 	const user = await userRepository.findById(userId);
@@ -22,13 +25,33 @@ export async function getProfile(userId: string) {
 		profilePic: user.profilePic,
 		coverPic: user.coverPic,
 		isConfirmed: user.isConfirmed,
+		isPrivate: user.isPrivate,
+		followersCount: user.followers.length,
+		followingCount: user.following.length,
 	};
 }
 
-export async function getPublicProfile(userId: string) {
-	const user = await userRepository.findById(userId);
+export async function getPublicProfile(
+	currentUserId: string,
+	targetUserId: string,
+) {
+	const user = await userRepository.findById(targetUserId);
 	if (!user || user.isDeleted) {
 		throw new NotFoundException("User not found");
+	}
+
+	const isOwner = currentUserId === targetUserId;
+	const isFollower = user.followers.some(
+		(id) => id.toString() === currentUserId,
+	);
+
+	if (user.isPrivate && !isOwner && !isFollower) {
+		return {
+			id: user._id,
+			userName: user.userName,
+			profilePic: user.profilePic,
+			isPrivate: true,
+		};
 	}
 
 	return {
@@ -37,6 +60,9 @@ export async function getPublicProfile(userId: string) {
 		gender: user.gender,
 		profilePic: user.profilePic,
 		coverPic: user.coverPic,
+		isPrivate: user.isPrivate,
+		followersCount: user.followers.length,
+		followingCount: user.following.length,
 	};
 }
 
@@ -46,6 +72,7 @@ export async function updateProfile(userId: string, data: UpdateProfileInput) {
 	if (data.phone !== undefined) updateData.phone = hashPhone(data.phone);
 	if (data.gender !== undefined) updateData.gender = data.gender;
 	if (data.DOB !== undefined) updateData.DOB = data.DOB;
+	if (data.isPrivate !== undefined) updateData.isPrivate = data.isPrivate;
 
 	const user = await userRepository.findByIdAndUpdate(userId, updateData);
 	if (!user) {
@@ -61,6 +88,83 @@ export async function updateProfile(userId: string, data: UpdateProfileInput) {
 		role: user.role,
 		profilePic: user.profilePic,
 		coverPic: user.coverPic,
+		isPrivate: user.isPrivate,
+	};
+}
+
+export async function updatePrivacy(userId: string, data: PrivacyInput) {
+	const user = await userRepository.findByIdAndUpdate(userId, {
+		isPrivate: data.isPrivate,
+	});
+	if (!user) {
+		throw new NotFoundException("User not found");
+	}
+
+	return { isPrivate: user.isPrivate };
+}
+
+export async function searchUsers(
+	currentUserId: string,
+	query: string,
+	page = 1,
+	limit = 10,
+) {
+	const result = await userRepository.findPaginated(
+		{
+			_id: { $ne: currentUserId },
+			isDeleted: { $ne: true },
+			userName: { $regex: query, $options: "i" },
+		},
+		page,
+		limit,
+	);
+
+	return {
+		users: result.items.map((user) => ({
+			id: user._id,
+			userName: user.userName,
+			profilePic: user.profilePic,
+			isPrivate: user.isPrivate,
+		})),
+		page: result.page,
+		limit: result.limit,
+		total: result.total,
+		totalPages: result.totalPages,
+	};
+}
+
+export async function getSuggestions(
+	currentUserId: string,
+	page = 1,
+	limit = 10,
+) {
+	const currentUser = await userRepository.findById(currentUserId);
+	if (!currentUser) {
+		throw new NotFoundException("User not found");
+	}
+
+	const excludedIds = [currentUser._id, ...currentUser.following];
+	const result = await userRepository.findPaginated(
+		{
+			_id: { $nin: excludedIds },
+			isDeleted: { $ne: true },
+			userName: { $exists: true, $ne: "" },
+		},
+		page,
+		limit,
+	);
+
+	return {
+		users: result.items.map((user) => ({
+			id: user._id,
+			userName: user.userName,
+			profilePic: user.profilePic,
+			isPrivate: user.isPrivate,
+		})),
+		page: result.page,
+		limit: result.limit,
+		total: result.total,
+		totalPages: result.totalPages,
 	};
 }
 

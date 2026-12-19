@@ -12,6 +12,7 @@ export interface IUser extends Document {
 	provider: Provider;
 	isConfirmed: boolean;
 	isDeleted: boolean;
+	isPrivate: boolean;
 	profilePic?: string;
 	coverPic?: string;
 	followers: Types.ObjectId[];
@@ -65,6 +66,10 @@ const userSchema = new Schema<IUser>(
 			default: false,
 		},
 		isDeleted: {
+			type: Boolean,
+			default: false,
+		},
+		isPrivate: {
 			type: Boolean,
 			default: false,
 		},

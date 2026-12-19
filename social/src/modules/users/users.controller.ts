@@ -5,11 +5,16 @@ import {
 	followUser,
 	getProfile,
 	getPublicProfile,
+	getSuggestions,
+	searchUsers,
 	unfollowUser,
+	updatePrivacy,
 	updateProfile,
 } from "./users.service.ts";
 import {
+	privacySchema,
 	updateProfileSchema,
+	type PrivacyInput,
 	type UpdateProfileInput,
 } from "./users.validation.ts";
 
@@ -40,11 +45,53 @@ usersRouter.patch(
 	},
 );
 
+usersRouter.patch(
+	"/privacy",
+	authenticate,
+	validateSchema(privacySchema),
+	async (req: Request, res: Response): Promise<void> => {
+		const result = await updatePrivacy(
+			req.user!.sub,
+			req.body as PrivacyInput,
+		);
+		res.status(200).json({
+			message: "Privacy setting updated successfully",
+			...result,
+		});
+	},
+);
+
+usersRouter.get(
+	"/search",
+	authenticate,
+	async (req: Request, res: Response): Promise<void> => {
+		const query = String(req.query.q ?? "").trim();
+		const page = Math.max(1, Number(req.query.page) || 1);
+		const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 10));
+		const result = await searchUsers(req.user!.sub, query, page, limit);
+		res.status(200).json(result);
+	},
+);
+
+usersRouter.get(
+	"/suggestions",
+	authenticate,
+	async (req: Request, res: Response): Promise<void> => {
+		const page = Math.max(1, Number(req.query.page) || 1);
+		const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 10));
+		const result = await getSuggestions(req.user!.sub, page, limit);
+		res.status(200).json(result);
+	},
+);
+
 usersRouter.get(
 	"/:id",
 	authenticate,
 	async (req: Request, res: Response): Promise<void> => {
-		const user = await getPublicProfile(String(req.params.id));
+		const user = await getPublicProfile(
+			req.user!.sub,
+			String(req.params.id),
+		);
 		res.status(200).json({ user });
 	},
 );

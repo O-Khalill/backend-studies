@@ -28,6 +28,26 @@ export class DBRepository<T> {
 		return this.model.find(filter);
 	}
 
+	async findPaginated(
+		filter: QueryFilter<T>,
+		page = 1,
+		limit = 10,
+	) {
+		const skip = (page - 1) * limit;
+		const [items, total] = await Promise.all([
+			this.model.find(filter).skip(skip).limit(limit),
+			this.model.countDocuments(filter),
+		]);
+
+		return {
+			items,
+			page,
+			limit,
+			total,
+			totalPages: Math.ceil(total / limit),
+		};
+	}
+
 	async updateOne(
 		filter: QueryFilter<T>,
 		update: UpdateQuery<T>,
