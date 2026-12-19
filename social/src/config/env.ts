@@ -15,4 +15,9 @@ export const env = {
 	EMAIL_USER: String(process.env.EMAIL_USER),
 	EMAIL_PASS: String(process.env.EMAIL_PASS),
 	OTP_SECRET: String(process.env.OTP_SECRET),
+	AWS_REGION: String(process.env.AWS_REGION || "auto"),
+	AWS_ENDPOINT: String(process.env.AWS_ENDPOINT || ""),
+	AWS_ACCESS_KEY_ID: String(process.env.AWS_ACCESS_KEY_ID || ""),
+	AWS_SECRET_ACCESS_KEY: String(process.env.AWS_SECRET_ACCESS_KEY || ""),
+	AWS_BUCKET_NAME: String(process.env.AWS_BUCKET_NAME || ""),
 };

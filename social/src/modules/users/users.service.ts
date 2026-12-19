@@ -3,6 +3,7 @@ import {
 	NotFoundException,
 } from "../../common/exceptions/http.exceptions.ts";
 import { hashPhone } from "../../common/security/hash.ts";
+import { deleteFileFromS3, uploadFileToS3 } from "../../common/utils/s3.ts";
 import { userRepository } from "./users.repository.ts";
 import type {
 	PrivacyInput,
@@ -101,6 +102,52 @@ export async function updatePrivacy(userId: string, data: PrivacyInput) {
 	}
 
 	return { isPrivate: user.isPrivate };
+}
+
+export async function updateProfilePic(
+	userId: string,
+	file: Express.Multer.File | undefined,
+) {
+	if (!file) {
+		throw new BadRequestException("Image file is required");
+	}
+
+	const user = await userRepository.findById(userId);
+	if (!user) {
+		throw new NotFoundException("User not found");
+	}
+
+	const key = await uploadFileToS3(file, "users/profile");
+
+	if (user.profilePic && !user.profilePic.startsWith("http")) {
+		await deleteFileFromS3(user.profilePic);
+	}
+
+	await userRepository.updateOne({ _id: user._id }, { profilePic: key });
+	return { profilePic: key };
+}
+
+export async function updateCoverPic(
+	userId: string,
+	file: Express.Multer.File | undefined,
+) {
+	if (!file) {
+		throw new BadRequestException("Image file is required");
+	}
+
+	const user = await userRepository.findById(userId);
+	if (!user) {
+		throw new NotFoundException("User not found");
+	}
+
+	const key = await uploadFileToS3(file, "users/cover");
+
+	if (user.coverPic && !user.coverPic.startsWith("http")) {
+		await deleteFileFromS3(user.coverPic);
+	}
+
+	await userRepository.updateOne({ _id: user._id }, { coverPic: key });
+	return { coverPic: key };
 }
 
 export async function searchUsers(

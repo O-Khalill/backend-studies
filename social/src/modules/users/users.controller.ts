@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { authenticate } from "../../common/middleware/auth.middleware.ts";
+import { uploadImage } from "../../common/middleware/multer.middleware.ts";
 import { validateSchema } from "../../common/middleware/validate.middleware.ts";
 import {
 	followUser,
@@ -8,8 +9,10 @@ import {
 	getSuggestions,
 	searchUsers,
 	unfollowUser,
+	updateCoverPic,
 	updatePrivacy,
 	updateProfile,
+	updateProfilePic,
 } from "./users.service.ts";
 import {
 	privacySchema,
@@ -56,6 +59,32 @@ usersRouter.patch(
 		);
 		res.status(200).json({
 			message: "Privacy setting updated successfully",
+			...result,
+		});
+	},
+);
+
+usersRouter.patch(
+	"/profile-pic",
+	authenticate,
+	uploadImage.single("image"),
+	async (req: Request, res: Response): Promise<void> => {
+		const result = await updateProfilePic(req.user!.sub, req.file);
+		res.status(200).json({
+			message: "Profile picture updated successfully",
+			...result,
+		});
+	},
+);
+
+usersRouter.patch(
+	"/cover-pic",
+	authenticate,
+	uploadImage.single("image"),
+	async (req: Request, res: Response): Promise<void> => {
+		const result = await updateCoverPic(req.user!.sub, req.file);
+		res.status(200).json({
+			message: "Cover picture updated successfully",
 			...result,
 		});
 	},
