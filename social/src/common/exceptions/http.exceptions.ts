@@ -26,3 +26,9 @@ export class ConflictException extends AppError {
 		super(message, 409, errors);
 	}
 }
+
+export class TooManyRequestsException extends AppError {
+	constructor(message = "Too many requests", errors?: unknown) {
+		super(message, 429, errors);
+	}
+}

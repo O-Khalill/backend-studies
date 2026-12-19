@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { authenticate } from "../../common/middleware/auth.middleware.ts";
+import { rateLimit } from "../../common/middleware/ratelimit.middleware.ts";
 import { validateSchema } from "../../common/middleware/validate.middleware.ts";
 import {
 	confirmEmailSchema,
@@ -41,6 +42,9 @@ import {
 
 export const authRouter = Router();
 
+const loginLimiter = rateLimit({ name: "login", max: 5, windowSec: 5 * 60 });
+const twoStepLimiter = rateLimit({ name: "2fa", max: 5, windowSec: 5 * 60 });
+
 authRouter.post(
 	"/register",
 	validateSchema(registerSchema),
@@ -78,6 +82,7 @@ authRouter.post(
 
 authRouter.post(
 	"/login",
+	loginLimiter,
 	validateSchema(loginSchema),
 	async (req: Request, res: Response): Promise<void> => {
 		const result = await loginUser(req.body as LoginInput);
@@ -97,6 +102,7 @@ authRouter.post(
 
 authRouter.post(
 	"/verify-2fa",
+	twoStepLimiter,
 	validateSchema(verifyTwoFactorSchema),
 	async (req: Request, res: Response): Promise<void> => {
 		const result = await verifyTwoFactor(req.body as VerifyTwoFactorInput);
