@@ -13,6 +13,7 @@ export interface IUser extends Document {
 	isConfirmed: boolean;
 	isDeleted: boolean;
 	isPrivate: boolean;
+	twoFactorEnabled: boolean;
 	profilePic?: string;
 	coverPic?: string;
 	followers: Types.ObjectId[];
@@ -70,6 +71,10 @@ const userSchema = new Schema<IUser>(
 			default: false,
 		},
 		isPrivate: {
+			type: Boolean,
+			default: false,
+		},
+		twoFactorEnabled: {
 			type: Boolean,
 			default: false,
 		},

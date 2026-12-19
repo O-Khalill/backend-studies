@@ -11,6 +11,8 @@ import {
 	registerSchema,
 	resendOtpSchema,
 	resetPasswordSchema,
+	toggleTwoFactorSchema,
+	verifyTwoFactorSchema,
 	type ConfirmEmailInput,
 	type ForgotPasswordInput,
 	type GoogleAuthInput,
@@ -20,6 +22,8 @@ import {
 	type RegisterInput,
 	type ResendOtpInput,
 	type ResetPasswordInput,
+	type ToggleTwoFactorInput,
+	type VerifyTwoFactorInput,
 } from "./auth.schema.ts";
 import {
 	confirmEmail,
@@ -31,6 +35,8 @@ import {
 	registerUser,
 	resendConfirmOtp,
 	resetPassword,
+	toggleTwoFactor,
+	verifyTwoFactor,
 } from "./auth.service.ts";
 
 export const authRouter = Router();
@@ -75,8 +81,43 @@ authRouter.post(
 	validateSchema(loginSchema),
 	async (req: Request, res: Response): Promise<void> => {
 		const result = await loginUser(req.body as LoginInput);
+		if ("twoFactorRequired" in result) {
+			res.status(200).json({
+				message: "2FA OTP sent to your email",
+				...result,
+			});
+			return;
+		}
 		res.status(200).json({
 			message: "Logged in successfully",
+			...result,
+		});
+	},
+);
+
+authRouter.post(
+	"/verify-2fa",
+	validateSchema(verifyTwoFactorSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		const result = await verifyTwoFactor(req.body as VerifyTwoFactorInput);
+		res.status(200).json({
+			message: "Logged in successfully",
+			...result,
+		});
+	},
+);
+
+authRouter.patch(
+	"/2fa",
+	authenticate,
+	validateSchema(toggleTwoFactorSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		const result = await toggleTwoFactor(
+			req.user!.sub,
+			req.body as ToggleTwoFactorInput,
+		);
+		res.status(200).json({
+			message: "2FA setting updated successfully",
 			...result,
 		});
 	},

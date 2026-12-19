@@ -35,6 +35,8 @@ import type {
 	RegisterInput,
 	ResendOtpInput,
 	ResetPasswordInput,
+	ToggleTwoFactorInput,
+	VerifyTwoFactorInput,
 } from "./auth.schema.ts";
 
 const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
@@ -135,6 +137,26 @@ export async function loginUser(data: LoginInput) {
 
 	if (!user.isConfirmed) {
 		throw new ForbiddenException("Please confirm your email first");
+	}
+
+	if (user.twoFactorEnabled) {
+		const otp = generateOtp();
+		await set({
+			key: `otp:2fa:${user.email}`,
+			value: hashOtp(otp),
+			ttl: 300,
+		});
+
+		await sendEmail(
+			user.email,
+			"Your 2FA login code",
+			`<p>Hi ${user.userName},</p><p>Your login verification code is: <b>${otp}</b></p><p>This code expires in 5 minutes.</p>`,
+		);
+
+		return {
+			twoFactorRequired: true,
+			email: user.email,
+		};
 	}
 
 	const accessToken = signAccessToken({
@@ -323,6 +345,62 @@ export async function loginWithGoogle(data: GoogleAuthInput) {
 			email: user.email,
 			role: user.role,
 			profilePic: user.profilePic,
+		},
+	};
+}
+
+export async function toggleTwoFactor(
+	userId: string,
+	data: ToggleTwoFactorInput,
+) {
+	const user = await userRepository.findByIdAndUpdate(userId, {
+		twoFactorEnabled: data.enabled,
+	});
+	if (!user) {
+		throw new NotFoundException("User not found");
+	}
+
+	return { twoFactorEnabled: user.twoFactorEnabled };
+}
+
+export async function verifyTwoFactor(data: VerifyTwoFactorInput) {
+	const user = await userRepository.findByEmail(data.email);
+	if (!user) {
+		throw new NotFoundException("User not found");
+	}
+
+	const savedOtp = await get({ key: `otp:2fa:${user.email}` });
+	if (!savedOtp || !verifyOtp(data.otp, savedOtp)) {
+		throw new BadRequestException("Invalid or expired OTP");
+	}
+
+	await del({ key: `otp:2fa:${user.email}` });
+
+	const accessToken = signAccessToken({
+		sub: user._id.toString(),
+		role: user.role,
+	});
+
+	const refreshJti = randomUUID();
+	const refreshToken = signRefreshToken({
+		sub: user._id.toString(),
+		jti: refreshJti,
+	});
+
+	await set({
+		key: `refresh:${user._id.toString()}:${refreshJti}`,
+		value: "1",
+		ttl: 7 * 24 * 60 * 60,
+	});
+
+	return {
+		accessToken,
+		refreshToken,
+		user: {
+			id: user._id,
+			userName: user.userName,
+			email: user.email,
+			role: user.role,
 		},
 	};
 }

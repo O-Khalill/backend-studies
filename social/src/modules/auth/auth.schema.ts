@@ -75,3 +75,16 @@ export const googleAuthSchema = z.object({
 });
 
 export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;
+
+export const verifyTwoFactorSchema = z.object({
+	email: z.email("Invalid email address"),
+	otp: z.string().length(6, "OTP must be 6 digits"),
+});
+
+export type VerifyTwoFactorInput = z.infer<typeof verifyTwoFactorSchema>;
+
+export const toggleTwoFactorSchema = z.object({
+	enabled: z.boolean(),
+});
+
+export type ToggleTwoFactorInput = z.infer<typeof toggleTwoFactorSchema>;
