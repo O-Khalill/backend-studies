@@ -69,3 +69,9 @@ export const resetPasswordSchema = z
 	});
 
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+export const googleAuthSchema = z.object({
+	idToken: z.string().min(1, "Google ID token is required"),
+});
+
+export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;

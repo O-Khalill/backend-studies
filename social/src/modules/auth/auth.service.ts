@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { OAuth2Client } from "google-auth-library";
 import {
 	BadRequestException,
 	ConflictException,
@@ -19,12 +20,15 @@ import {
 	type AccessTokenPayload,
 	type RefreshTokenPayload,
 } from "../../common/security/tokens.ts";
+import { Provider } from "../../common/types.ts";
 import { sendEmail } from "../../common/utils/email.ts";
+import { env } from "../../config/env.ts";
 import { del, exists, get, set } from "../../db/redis.helpers.ts";
 import { userRepository } from "../users/users.repository.ts";
 import type {
 	ConfirmEmailInput,
 	ForgotPasswordInput,
+	GoogleAuthInput,
 	LoginInput,
 	LogoutInput,
 	RefreshTokenInput,
@@ -32,6 +36,8 @@ import type {
 	ResendOtpInput,
 	ResetPasswordInput,
 } from "./auth.schema.ts";
+
+const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
 
 export async function registerUser(data: RegisterInput) {
 	const existingUser = await userRepository.findByEmail(data.email);
@@ -261,4 +267,62 @@ export async function resetPassword(data: ResetPasswordInput): Promise<void> {
 		{ password: hashedPassword },
 	);
 	await del({ key: `otp:reset:${user.email}` });
+}
+
+export async function loginWithGoogle(data: GoogleAuthInput) {
+	let payload;
+	try {
+		const ticket = await googleClient.verifyIdToken({
+			idToken: data.idToken,
+			audience: env.GOOGLE_CLIENT_ID,
+		});
+		payload = ticket.getPayload();
+	} catch {
+		throw new UnauthorizedException("Invalid Google ID token");
+	}
+
+	if (!payload || !payload.email) {
+		throw new UnauthorizedException("Invalid Google token payload");
+	}
+
+	let user = await userRepository.findByEmail(payload.email);
+
+	if (!user) {
+		user = await userRepository.create({
+			userName: payload.name || payload.email.split("@")[0] || "User",
+			email: payload.email,
+			provider: Provider.GOOGLE,
+			isConfirmed: true,
+			...(payload.picture ? { profilePic: payload.picture } : {}),
+		});
+	}
+
+	const accessToken = signAccessToken({
+		sub: user._id.toString(),
+		role: user.role,
+	});
+
+	const refreshJti = randomUUID();
+	const refreshToken = signRefreshToken({
+		sub: user._id.toString(),
+		jti: refreshJti,
+	});
+
+	await set({
+		key: `refresh:${user._id.toString()}:${refreshJti}`,
+		value: "1",
+		ttl: 7 * 24 * 60 * 60,
+	});
+
+	return {
+		accessToken,
+		refreshToken,
+		user: {
+			id: user._id,
+			userName: user.userName,
+			email: user.email,
+			role: user.role,
+			profilePic: user.profilePic,
+		},
+	};
 }

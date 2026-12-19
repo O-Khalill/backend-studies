@@ -4,6 +4,7 @@ import { validateSchema } from "../../common/middleware/validate.middleware.ts";
 import {
 	confirmEmailSchema,
 	forgotPasswordSchema,
+	googleAuthSchema,
 	loginSchema,
 	logoutSchema,
 	refreshTokenSchema,
@@ -12,6 +13,7 @@ import {
 	resetPasswordSchema,
 	type ConfirmEmailInput,
 	type ForgotPasswordInput,
+	type GoogleAuthInput,
 	type LoginInput,
 	type LogoutInput,
 	type RefreshTokenInput,
@@ -23,6 +25,7 @@ import {
 	confirmEmail,
 	forgotPassword,
 	loginUser,
+	loginWithGoogle,
 	logoutUser,
 	refreshAccessToken,
 	registerUser,
@@ -121,6 +124,18 @@ authRouter.post(
 		await resetPassword(req.body as ResetPasswordInput);
 		res.status(200).json({
 			message: "Password reset successfully",
+		});
+	},
+);
+
+authRouter.post(
+	"/google",
+	validateSchema(googleAuthSchema),
+	async (req: Request, res: Response): Promise<void> => {
+		const result = await loginWithGoogle(req.body as GoogleAuthInput);
+		res.status(200).json({
+			message: "Logged in with Google successfully",
+			...result,
 		});
 	},
 );
